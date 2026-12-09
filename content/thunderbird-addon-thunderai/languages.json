@@ -43,6 +43,12 @@
         "released": true,
         "credits": [
             {
+                "name": "Adrian-1611",
+                "url": "https://hosted.weblate.org/user/adrian-1611/",
+                "weblate": "adrian-1611",
+                "first": "2026-12-09"
+            },
+            {
                 "generated": true
             }
         ]
@@ -60,9 +66,10 @@
             },
             {
                 "name": "Pieter de Bruin",
-                "url": "https://hosted.weblate.org/user/portefeuillesgevraagd/",
+                "url": "https://github.com/portefeuillesgevraagd-cloud",
                 "weblate": "portefeuillesgevraagd",
-                "first": "2026-02-28"
+                "first": "2026-02-28",
+                "github": "portefeuillesgevraagd-cloud"
             }
         ]
     },
@@ -218,6 +225,19 @@
                 "url": "https://github.com/evez",
                 "github": "evez",
                 "first": "2025-06-14"
+            }
+        ]
+    },
+    {
+        "lang_name": "Lithuanian - Lietuvių",
+        "lang_code": "lt",
+        "released": false,
+        "credits": [
+            {
+                "name": "Žanas P",
+                "url": "https://hosted.weblate.org/user/zanasphoto/",
+                "weblate": "zanasphoto",
+                "first": "2026-12-07"
             }
         ]
     },
