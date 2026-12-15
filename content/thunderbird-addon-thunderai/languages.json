@@ -43,6 +43,12 @@
         "released": true,
         "credits": [
             {
+                "name": "Adrian-1611",
+                "url": "https://hosted.weblate.org/user/adrian-1611/",
+                "weblate": "adrian-1611",
+                "first": "2026-12-09"
+            },
+            {
                 "generated": true
             }
         ]
@@ -60,9 +66,10 @@
             },
             {
                 "name": "Pieter de Bruin",
-                "url": "https://hosted.weblate.org/user/portefeuillesgevraagd/",
+                "url": "https://github.com/portefeuillesgevraagd-cloud",
                 "weblate": "portefeuillesgevraagd",
-                "first": "2026-02-28"
+                "first": "2026-02-28",
+                "github": "portefeuillesgevraagd-cloud"
             }
         ]
     },
@@ -222,6 +229,19 @@
         ]
     },
     {
+        "lang_name": "Lithuanian - Lietuvių",
+        "lang_code": "lt",
+        "released": false,
+        "credits": [
+            {
+                "name": "Žanas P",
+                "url": "https://hosted.weblate.org/user/zanasphoto/",
+                "weblate": "zanasphoto",
+                "first": "2026-12-07"
+            }
+        ]
+    },
+    {
         "lang_name": "Hungarian - Magyar",
         "lang_code": "hu",
         "released": true,
@@ -334,6 +354,12 @@
                 "weblate": "nobrega8",
                 "github": "nobrega8",
                 "first": "2025-06-23"
+            },
+            {
+                "name": "Carlos Alberto Eusébio Correia",
+                "url": "https://hosted.weblate.org/user/carlos.alberto.correia/",
+                "weblate": "carlos.alberto.correia",
+                "first": "2026-12-14"
             },
             {
                 "name": "Antonio Lucena de Faria",
