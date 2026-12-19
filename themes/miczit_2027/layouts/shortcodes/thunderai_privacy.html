@@ -1,0 +1,16 @@
+{{- /* ThunderAI privacy policy, rendered from assets/thunderai/PRIVACY.md.
+
+     That file is a verbatim copy of PRIVACY.md of micz/ThunderAI, written only by
+     .github/workflows/thunderai-privacy.yml: never edit it here, edit PRIVACY.md in ThunderAI.
+     The first "# " heading of the file is dropped, because the page already shows its title
+     with page_title. A missing or empty file fails the build instead of publishing an empty policy. */ -}}
+{{- $path := "assets/thunderai/PRIVACY.md" -}}
+{{- if not (fileExists $path) -}}
+  {{- errorf "thunderai_privacy: %s not found" $path -}}
+{{- end -}}
+{{- $md := os.ReadFile $path | replaceRE `\r\n` "\n" -}}
+{{- $md = replaceRE `\A\s*# [^\n]*\n` "" $md 1 -}}
+{{- if not (strings.TrimSpace $md) -}}
+  {{- errorf "thunderai_privacy: %s is empty" $path -}}
+{{- end -}}
+{{- .Page.RenderString (dict "display" "block") $md -}}
