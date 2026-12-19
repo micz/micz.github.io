@@ -1,0 +1,95 @@
+name: ThunderAI privacy policy
+# Copies PRIVACY.md of micz/ThunderAI to assets/thunderai/PRIVACY.md, which the privacy page
+# (content/thunderbird-addon-thunderai/privacy.html, shortcode thunderai_privacy) renders.
+# Started by micz/ThunderAI (.github/workflows/sync-site-privacy.yml) with a repository_dispatch
+# of event_type "thunderai-privacy" every time a push to its dev branch changes PRIVACY.md, or by
+# hand here.
+# client_payload: { ref: commit sha of ThunderAI to read PRIVACY.md from, url: commit url }
+# The file is read from ThunderAI at that ref through the API (public repository: the workflow
+# token is enough). It is copied as is: the page converts the Markdown at build time.
+# The change goes to the branch thunderai-privacy-sync and a PR to master is opened, or the open
+# one updated. Same file, no PR. The site is deployed (hugo.yml) when the PR is merged: the PR is
+# the approval step, so a policy changed on dev can wait there for the release.
+# A PR opened with the workflow token does not start other workflows.
+on:
+  repository_dispatch:
+    types: [thunderai-privacy]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: ThunderAI branch, tag or commit to read PRIVACY.md from
+        type: string
+        required: true
+        default: dev
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  # Every run copies the whole file: only the last one matters.
+  group: thunderai-privacy
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+env:
+  SOURCE_REPO: micz/ThunderAI
+  SOURCE_FILE: PRIVACY.md
+  FILE: assets/thunderai/PRIVACY.md
+  SYNC_BRANCH: thunderai-privacy-sync
+  BASE_BRANCH: master
+jobs:
+  sync:
+    if: github.repository == 'micz/micz.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Untrusted values: only ever used through env, never expanded inside a script.
+      REF: ${{ github.event.client_payload.ref || inputs.ref }}
+      SOURCE_URL: ${{ github.event.client_payload.url || format('manual run {0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+
+      - name: Copy PRIVACY.md from ThunderAI
+        id: copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]]; then
+            echo "::error::Invalid ref '$REF'"; exit 1
+          fi
+          # The ref as a commit sha, so the PR says exactly which version it carries
+          SHA=$(gh api "repos/$SOURCE_REPO/commits/$REF" --jq .sha)
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$SOURCE_REPO/contents/$SOURCE_FILE?ref=$SHA" > "$RUNNER_TEMP/privacy.md"
+          # Never publish an empty or truncated policy
+          if [ "$(tr -d '[:space:]' < "$RUNNER_TEMP/privacy.md" | wc -c)" -lt 200 ]; then
+            echo "::error::$SOURCE_FILE at $SHA is empty or too short: nothing copied"; exit 1
+          fi
+          mkdir -p "$(dirname "$FILE")"
+          cp "$RUNNER_TEMP/privacy.md" "$FILE"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          git diff --stat -- "$FILE"
+
+      - name: Create or update the PR
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ github.token }}
+          base: ${{ env.BASE_BRANCH }}
+          branch: ${{ env.SYNC_BRANCH }}
+          delete-branch: true
+          add-paths: ${{ env.FILE }}
+          commit-message: |
+            ThunderAI: update the privacy policy (${{ steps.copy.outputs.short }})
+
+            From ${{ env.SOURCE_REPO }}@${{ steps.copy.outputs.sha }}
+            Triggered by: ${{ env.SOURCE_URL }}
+          title: "ThunderAI: update the privacy policy (${{ steps.copy.outputs.short }})"
+          body: |
+            Automatic copy of `${{ env.SOURCE_FILE }}` from ${{ env.SOURCE_REPO }}@${{ steps.copy.outputs.sha }} into `${{ env.FILE }}`, shown at https://micz.it/thunderbird-addon-thunderai/privacy/ once this PR is merged.
+
+            Triggered by: ${{ env.SOURCE_URL }}

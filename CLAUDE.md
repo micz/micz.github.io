@@ -199,6 +199,19 @@ themes/miczit_2027/
   (sent by micz/ThunderAI-Privacy's `update-release-badges.yml`, same payload) or by hand. It runs the
   same script with `--dir static/badges/privacy` and opens its PR on the branch `privacy-release-badges`.
 
+## ThunderAI privacy policy
+
+- `content/thunderbird-addon-thunderai/privacy.html` shows the policy through the shortcode
+  `thunderai_privacy`, which renders `assets/thunderai/PRIVACY.md` as Markdown and drops its first
+  `# ` heading (the page title comes from `page_title`). A missing or empty file fails the build.
+- `assets/thunderai/PRIVACY.md` is a verbatim copy of `PRIVACY.md` of micz/ThunderAI. **Never edit it
+  here**: edit it in ThunderAI. `.github/workflows/thunderai-privacy.yml` writes it on
+  `repository_dispatch` `thunderai-privacy` (sent by ThunderAI's `sync-site-privacy.yml` on every push
+  to `dev` touching `PRIVACY.md`, payload `{ ref, url }`) or by hand (input `ref`, default `dev`). It
+  reads the file from ThunderAI at that ref with the workflow token (public repo), refuses a file
+  that is empty or nearly so, and opens or updates one PR on the branch `thunderai-privacy-sync`.
+  The PR is the approval step: merge it when the policy should go live.
+
 ## Known quirks (not theme bugs)
 
 - `content/_404.html` is bilingual (IT + EN) on purpose.
