@@ -91,10 +91,42 @@
     {
         "id": "<all_urls>",
         "name": "Access your data for all websites",
-        "description": "Granting this permission prevents any CORS issues with Ollama or some OpenAI Compatible APIs. It can be enabled via the corresponding button on the options page.",
+        "description": "Granting this permission prevents any CORS issues with Ollama or some OpenAI Compatible APIs running on your own computer (localhost or 127.0.0.1). It can be enabled via the corresponding button on the options page.",
         "optional": true,
         "dismissed": false,
         "version": "3.3.2"
+    },
+    {
+        "id": "https://*/*",
+        "name": "Access your data for the server you configured (HTTPS)",
+        "description": "Lets ThunderAI ask for access only to the HTTPS server you entered for Ollama or an OpenAI Compatible API, instead of all websites, to prevent CORS issues. It can be enabled via the corresponding button on the options page.",
+        "optional": true,
+        "dismissed": false,
+        "version": "4.0.0"
+    },
+    {
+        "id": "http://*/*",
+        "name": "Access your data for the server you configured (HTTP)",
+        "description": "Lets ThunderAI ask for access only to the HTTP server you entered for Ollama or an OpenAI Compatible API, instead of all websites, to prevent CORS issues. It can be enabled via the corresponding button on the options page.",
+        "optional": true,
+        "dismissed": false,
+        "version": "4.0.0"
+    },
+    {
+        "id": "https://*.openai.com/*",
+        "name": "Access your data for sites in the openai.com domain",
+        "description": "Required to connect to the OpenAI API and to fetch the list of its models.",
+        "optional": true,
+        "dismissed": false,
+        "version": "3.7.3"
+    },
+    {
+        "id": "clipboardRead",
+        "name": "Get data from the clipboard",
+        "description": "Required by the prompt that creates a calendar event from the text in the clipboard. The clipboard is read only when you run that prompt.",
+        "optional": true,
+        "dismissed": false,
+        "version": "4.0.0"
     },
     {
         "id": "https://*.anthropic.com/*",
