@@ -434,13 +434,15 @@
         "credits": [
             {
                 "name": "YACHTSHOP.SK",
-                "url": "https://hosted.weblate.org/user/yachtshop-sk/",
+                "url": "https://github.com/yachtshop-sk",
                 "weblate": "yachtshop-sk",
-                "first": "2026-12-22"
+                "first": "2026-12-22",
+                "github": "yachtshop-sk"
             },
             {
                 "name": "MIRT M",
-                "first": "2025-07-02"
+                "first": "2025-07-02",
+                "hidden": true
             }
         ]
     },
