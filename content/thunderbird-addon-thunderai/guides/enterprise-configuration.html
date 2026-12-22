@@ -16,7 +16,7 @@ Type = "no-list"
     Thunderbird's own enterprise policy file.
 </p>
 <p class="small_text">Enterprise configuration is available from ThunderAI <strong>5.1.0</strong>.
-    <br>Last updated for ThunderAI <strong>5.3.0</strong>, on {{< page_lastmod >}}.
+    <br>Last updated for ThunderAI <strong>5.3.1</strong>, on {{< page_lastmod >}}.
 </p>
 
 <h2 id="before">Before you start</h2>
@@ -550,7 +550,7 @@ Type = "no-list"
 <p>
     <code>api_type</code> accepts <code>chatgpt_web</code>, <code>chatgpt_api</code>,
     <code>google_gemini_api</code>, <code>anthropic_api</code>, <code>ollama_api</code>,
-    <code>openai_comp_api</code>. Empty or absent means "use the configured connection".
+    <code>openai_comp_api</code>, <code>open_responses_api</code> (from 5.3.1). Empty or absent means "use the configured connection".
 </p>
 
 <h3>Behaviour</h3>
@@ -800,6 +800,17 @@ Type = "no-list"
                 <code>openai_comp_extra_body</code>, <code>openai_comp_extra_headers</code></td>
         </tr>
         <tr>
+            <td><code>open_responses_api</code></td>
+            <td><code>open_responses_host</code>, <code>open_responses_model</code>, <code>open_responses_api_key</code>,
+                <code>open_responses_use_v1</code> <span class="sup_comment">(boolean)</span>,
+                <code>open_responses_chat_name</code>, <code>open_responses_instructions</code>,
+                <code>open_responses_temperature</code>, <code>open_responses_top_p</code>,
+                <code>open_responses_max_output_tokens</code> <span class="sup_comment">(number)</span>,
+                <code>open_responses_reasoning_effort</code>, <code>open_responses_reasoning_summary</code>,
+                <code>open_responses_store</code> <span class="sup_comment">(boolean)</span>,
+                <code>open_responses_extra_body</code>, <code>open_responses_extra_headers</code></td>
+        </tr>
+        <tr>
             <td><code>chatgpt_api</code></td>
             <td><code>chatgpt_api_key</code>, <code>chatgpt_model</code>, <code>chatgpt_developer_messages</code>,
                 <code>chatgpt_temperature</code>, <code>chatgpt_store</code> <span class="sup_comment">(boolean)</span>,
@@ -912,9 +923,9 @@ Type = "no-list"
 <h3>Allowed types and validation</h3>
 
 <p>
-    Every feature accepts the same five <code>api_type</code> values: <code>chatgpt_api</code>,
-    <code>google_gemini_api</code>, <code>anthropic_api</code>, <code>ollama_api</code> and
-    <code>openai_comp_api</code>. <strong><code>chatgpt_web</code> is rejected for every
+    Every feature accepts the same six <code>api_type</code> values: <code>chatgpt_api</code>,
+    <code>google_gemini_api</code>, <code>anthropic_api</code>, <code>ollama_api</code>,
+    <code>openai_comp_api</code> and <code>open_responses_api</code> (from 5.3.1). <strong><code>chatgpt_web</code> is rejected for every
     feature.</strong> The features cannot run on ChatGPT Web, and their settings pages don't offer it.
 </p>
 <p>
@@ -924,7 +935,7 @@ Type = "no-list"
     <li>If the value of <code>_special_prompts_connection</code> is not an object, the whole key is
         ignored.</li>
     <li>An entry is <strong>skipped as a whole</strong> if its key is not one of the six features, if it
-        is not an object, or if <code>api_type</code> is missing or not one of the five types above.</li>
+        is not an object, or if <code>api_type</code> is missing or not one of the six types above.</li>
     <li>Every other problem skips <strong>only that field</strong>, and the rest of the entry
         applies:
         <ul>
@@ -967,7 +978,7 @@ Type = "no-list"
             <td>an integer, 0 or more (<code>0</code> means not set)</td>
         </tr>
         <tr>
-            <td><code>chatgpt_max_output_tokens</code></td>
+            <td><code>chatgpt_max_output_tokens</code>, <code>open_responses_max_output_tokens</code></td>
             <td><code>0</code> (not set), or an integer of 16 or more</td>
         </tr>
         <tr>
@@ -1003,7 +1014,7 @@ Type = "no-list"
             <td><code>""</code>, or a string holding a JSON object</td>
         </tr>
         <tr>
-            <td><code>openai_comp_extra_headers</code></td>
+            <td><code>openai_comp_extra_headers</code>, <code>open_responses_extra_headers</code></td>
             <td><code>""</code>, or a string holding a JSON object of header names and string values. Every
                 header must be usable: a valid header name, not one the browser does not let an add-on set
                 (<code>Host</code>, <code>Cookie</code>, <code>Origin</code>, <code>Proxy-*</code>,
@@ -1031,6 +1042,16 @@ Type = "no-list"
             <td><code>""</code>, <code>"none"</code>, <code>"low"</code>, <code>"medium"</code> or
                 <code>"high"</code>. Another value can go through <code>openai_comp_extra_body</code></td>
         </tr>
+        <tr>
+            <td><code>open_responses_reasoning_effort</code></td>
+            <td><code>""</code>, <code>"none"</code>, <code>"low"</code>, <code>"medium"</code>,
+                <code>"high"</code> or <code>"xhigh"</code>. Another value can go through
+                <code>open_responses_extra_body</code></td>
+        </tr>
+        <tr>
+            <td><code>open_responses_reasoning_summary</code></td>
+            <td><code>""</code>, <code>"auto"</code>, <code>"concise"</code> or <code>"detailed"</code></td>
+        </tr>
     </tbody>
 </table>
 
@@ -1040,10 +1061,13 @@ Type = "no-list"
     reported.
 </p>
 <p>
-    <strong>A policy host on plain <code>http://</code> counts as approved.</strong> Since 5.2.0 ThunderAI
-    asks users to approve an unencrypted <code>http://</code> server on another machine before sending
-    anything to it. A host set by the policy skips that question: the per-feature connection hosts here,
-    the global <code>*_host</code> keys and the hosts of organization prompts.
+    <strong>Use <code>https://</code> for a policy host on another machine.</strong> From 5.3.1, a plain
+    <code>http://</code> address of another machine is read as <code>https://</code>, with a warning, and
+    the policy cannot allow an unencrypted server. Plain <code>http://</code> works only for a server on the
+    same computer (<code>localhost</code>, <code>127.0.0.0/8</code>, <code>[::1]</code>). A server that does
+    not support HTTPS needs a reverse proxy with TLS in front of it. This applies to the per-feature
+    connection hosts here, the global <code>*_host</code> keys and the hosts of organization prompts. In
+    5.2.0 and 5.3.0, a policy host on plain <code>http://</code> counted as approved and was used as it was.
 </p>
 <p>
     The settings pages don't apply these rules to what users type. The policy does, because a typo there
@@ -1371,7 +1395,7 @@ Type = "no-list"
         </tr>
         <tr>
             <td><code>&lt;feature&gt;_connection_type</code></td>
-            <td>one of the five API types. Not <code>chatgpt_web</code>: the features cannot run on it.</td>
+            <td>one of the six API types. Not <code>chatgpt_web</code>: the features cannot run on it.</td>
         </tr>
         <tr>
             <td><code>reply_type</code>, <code>diff_granularity</code>, <code>summarize_display_mode</code>,
@@ -1406,7 +1430,8 @@ Type = "no-list"
     the values each provider accepts change with its models. The exceptions are the choices the
     settings page offers as a fixed list (<code>chatgpt_verbosity</code>, <code>chatgpt_text_format</code>,
     <code>chatgpt_truncation</code>, <code>chatgpt_service_tier</code>,
-    <code>openai_comp_reasoning_effort</code>): those must be one of its values, see
+    <code>openai_comp_reasoning_effort</code>, <code>open_responses_reasoning_effort</code>,
+    <code>open_responses_reasoning_summary</code>): those must be one of its values, see
     the <a href="#connection-field-rules">rules table</a>.
 </p>
 <p>
@@ -1420,7 +1445,7 @@ Type = "no-list"
 <h3>All keys</h3>
 
 <p>
-    156 of ThunderAI's 166 settings can be set by policy; the other ten are listed at the end.
+    170 of ThunderAI's 180 settings can be set by policy; the other ten are listed at the end.
     Two settable keys need a permission the policy cannot grant — see
     <a href="#permissions">Settings that require a browser permission</a>.
 </p>
